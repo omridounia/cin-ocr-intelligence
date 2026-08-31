@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import request from "supertest";
+import { DOCUMENT_CONTEXT, emptyCinFields } from "../shared/cin.contract";
 import { createApp } from "./app";
 import { analyzeCinUpload } from "./cin.analysis";
 
@@ -28,70 +29,48 @@ describe("API CIN", () => {
     expect(response.body).toEqual({ status: "ok" });
   });
 
-  it("délègue l’analyse au module métier et retourne un résultat success", async () => {
+  it("délègue l’analyse et retourne un résultat structuré", async () => {
     analyzeCinUploadMock.mockResolvedValue({
-      status: "success",
+      schemaVersion: "cin-reader.v1",
       engineVersion: "ocr-v1",
+      document: DOCUMENT_CONTEXT,
+      warnings: [],
+      status: "success",
       fields: {
-        nom: "TESTEUR",
-        prénom: "AMINA",
-        dateNaissance: "2000-01-01",
-        numeroCIN: "ZZ000000",
-        dateFinValidite: "2030-12-31",
+        prénom: { value: "AMINA", status: "verified" },
+        nom: { value: "TESTEUR", status: "verified" },
+        dateNaissance: { value: "2000-01-01", status: "verified" },
+        numeroCIN: { value: "ZZ000000", status: "verified" },
+        dateFinValidite: { value: "2030-12-31", status: "verified" },
       },
     });
 
-    const response = await request(createApp())
-      .post("/api/analyze")
-      .send(validInput);
+    const response = await request(createApp()).post("/api/analyze").send(validInput);
 
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("success");
     expect(analyzeCinUploadMock).toHaveBeenCalledWith(validInput);
   });
 
-  it("retourne 400 lorsque le fichier est rejeté", async () => {
+  it.each([
+    ["FILE_REJECTED", 400],
+    ["OCR_UNAVAILABLE", 503],
+    ["INTERNAL_ERROR", 500],
+  ] as const)("associe %s au statut HTTP attendu", async (code, expectedStatus) => {
     analyzeCinUploadMock.mockResolvedValue({
-      status: "error",
+      schemaVersion: "cin-reader.v1",
       engineVersion: "ocr-v1",
-      fields: {
-        nom: null,
-        prénom: null,
-        dateNaissance: null,
-        numeroCIN: null,
-        dateFinValidite: null,
-      },
-      code: "FILE_REJECTED",
+      document: DOCUMENT_CONTEXT,
+      warnings: ["Erreur sûre."],
+      status: "error",
+      fields: emptyCinFields(),
+      code,
     });
 
-    const response = await request(createApp())
-      .post("/api/analyze")
-      .send(validInput);
+    const response = await request(createApp()).post("/api/analyze").send(validInput);
 
-    expect(response.status).toBe(400);
-    expect(response.body.code).toBe("FILE_REJECTED");
-  });
-
-  it("retourne 503 lorsque le moteur local est indisponible", async () => {
-    analyzeCinUploadMock.mockResolvedValue({
-      status: "error",
-      engineVersion: "ocr-v1",
-      fields: {
-        nom: null,
-        prénom: null,
-        dateNaissance: null,
-        numeroCIN: null,
-        dateFinValidite: null,
-      },
-      code: "OCR_UNAVAILABLE",
-    });
-
-    const response = await request(createApp())
-      .post("/api/analyze")
-      .send(validInput);
-
-    expect(response.status).toBe(503);
-    expect(response.body.code).toBe("OCR_UNAVAILABLE");
+    expect(response.status).toBe(expectedStatus);
+    expect(response.body.code).toBe(code);
   });
 
   it("rejette un JSON HTTP malformé sans appeler l’analyse métier", async () => {

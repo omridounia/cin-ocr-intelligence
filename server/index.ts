@@ -1,7 +1,9 @@
 import { createApp } from "./app";
 
+const DEFAULT_PORT = 3001;
+
 const rawPort = process.env["PORT"];
-const port = rawPort ? Number(rawPort) : Number.NaN;
+const port = rawPort === undefined ? DEFAULT_PORT : Number(rawPort);
 
 if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error(
