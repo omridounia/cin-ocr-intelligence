@@ -1,0 +1,40 @@
+{
+  "file": "04-cin-date-partielle.jpg",
+  "expectedStatus": "partial",
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [
+      "La date de naissance n'a pas été confirmée par la seconde lecture optique."
+    ],
+    "status": "partial",
+    "fields": {
+      "prénom": {
+        "value": "NABIL",
+        "status": "verified"
+      },
+      "nom": {
+        "value": "BENNANI",
+        "status": "verified"
+      },
+      "dateNaissance": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "numeroCIN": {
+        "value": "W174893",
+        "status": "verified"
+      },
+      "dateFinValidite": {
+        "value": "2031-02-09",
+        "status": "verified"
+      }
+    }
+  }
+}

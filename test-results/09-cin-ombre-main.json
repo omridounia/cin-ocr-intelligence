@@ -1,0 +1,43 @@
+{
+  "file": "09-cin-ombre-main.jpg",
+  "expectedStatus": "partial",
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [
+      "Le prénom n'a pas été confirmé par la seconde lecture optique.",
+      "Le nom n'a pas été confirmé par la seconde lecture optique.",
+      "La date de naissance n'a pas été confirmée par la seconde lecture optique.",
+      "Le numéro CIN n'a pas été confirmé par la seconde lecture optique."
+    ],
+    "status": "partial",
+    "fields": {
+      "prénom": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "nom": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "dateNaissance": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "numeroCIN": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "dateFinValidite": {
+        "value": "2032-08-18",
+        "status": "verified"
+      }
+    }
+  }
+}

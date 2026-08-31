@@ -1,0 +1,38 @@
+{
+  "file": "07-cin-faible-lumiere.jpg",
+  "expectedStatus": "success",
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [],
+    "status": "success",
+    "fields": {
+      "prénom": {
+        "value": "YASMINE",
+        "status": "verified"
+      },
+      "nom": {
+        "value": "EL MANSOURI",
+        "status": "verified"
+      },
+      "dateNaissance": {
+        "value": "1994-04-17",
+        "status": "verified"
+      },
+      "numeroCIN": {
+        "value": "D112387",
+        "status": "verified"
+      },
+      "dateFinValidite": {
+        "value": "2034-11-30",
+        "status": "verified"
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "file": "08-cin-rotation-90.jpg",
+  "expectedStatus": "success",
+  "preparation": {
+    "extract": {
+      "left": 585,
+      "top": 65,
+      "width": 680,
+      "height": 1050
+    },
+    "rotateDegrees": 270
+  },
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [],
+    "status": "success",
+    "fields": {
+      "prénom": {
+        "value": "AMINE",
+        "status": "verified"
+      },
+      "nom": {
+        "value": "BERRADA",
+        "status": "verified"
+      },
+      "dateNaissance": {
+        "value": "1988-09-02",
+        "status": "verified"
+      },
+      "numeroCIN": {
+        "value": "W223758",
+        "status": "verified"
+      },
+      "dateFinValidite": {
+        "value": "2033-06-14",
+        "status": "verified"
+      }
+    }
+  }
+}

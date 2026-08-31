@@ -1,0 +1,40 @@
+{
+  "file": "02-cin-complete-inclinee.jpg",
+  "expectedStatus": "success-or-genuine-partial",
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [
+      "Le numéro CIN n'a pas été confirmé par la seconde lecture optique."
+    ],
+    "status": "partial",
+    "fields": {
+      "prénom": {
+        "value": "AMINE",
+        "status": "verified"
+      },
+      "nom": {
+        "value": "BERRADA",
+        "status": "verified"
+      },
+      "dateNaissance": {
+        "value": "1988-09-02",
+        "status": "verified"
+      },
+      "numeroCIN": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "dateFinValidite": {
+        "value": "2033-06-14",
+        "status": "verified"
+      }
+    }
+  }
+}

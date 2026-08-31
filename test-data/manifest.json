@@ -1,0 +1,143 @@
+{
+  "dataset": "CIN specimen OCR demo",
+  "fictional": true,
+  "verified_fields": [
+    "first_name",
+    "last_name",
+    "cin_number",
+    "birth_date",
+    "expiry_date"
+  ],
+  "images": [
+    {
+      "file": "01-cin-complete-frontale.jpg",
+      "expected_status": "success",
+      "fields": {
+        "first_name": "YASMINE",
+        "last_name": "EL MANSOURI",
+        "cin_number": "D112387",
+        "birth_date": "17/04/1994",
+        "expiry_date": "30/11/2034"
+      }
+    },
+    {
+      "file": "02-cin-complete-inclinee.jpg",
+      "expected_status": "success-or-genuine-partial",
+      "precondition": "four corners detected and perspective corrected",
+      "fields": {
+        "first_name": "AMINE",
+        "last_name": "BERRADA",
+        "cin_number": "W223758",
+        "birth_date": "02/09/1988",
+        "expiry_date": "14/06/2033"
+      }
+    },
+    {
+      "file": "03-cin-numero-masque.jpg",
+      "expected_status": "partial",
+      "fields": {
+        "first_name": "SALMA",
+        "last_name": "OUAZZANI",
+        "cin_number": null,
+        "birth_date": "25/12/1997",
+        "expiry_date": "07/05/2035"
+      }
+    },
+    {
+      "file": "04-cin-date-partielle.jpg",
+      "expected_status": "partial",
+      "fields": {
+        "first_name": "NABIL",
+        "last_name": "BENNANI",
+        "cin_number": "W174893",
+        "birth_date": null,
+        "expiry_date": "09/02/2031"
+      },
+      "rule": "Do not infer the hidden year."
+    },
+    {
+      "file": "05-cin-coupee.jpg",
+      "expected_status": "unreadable",
+      "expected_behavior": "Allow manual rectification, then publish no field and request another complete image when the final completeness audit rejects the crop.",
+      "fields": null
+    },
+    {
+      "file": "06-non-cin.jpg",
+      "expected_status": "not-cin",
+      "fields": {
+        "first_name": null,
+        "last_name": null,
+        "cin_number": null,
+        "birth_date": null,
+        "expiry_date": null
+      }
+    },
+    {
+      "file": "07-cin-faible-lumiere.jpg",
+      "expected_status": "success",
+      "fields": {
+        "first_name": "YASMINE",
+        "last_name": "EL MANSOURI",
+        "cin_number": "D112387",
+        "birth_date": "17/04/1994",
+        "expiry_date": "30/11/2034"
+      }
+    },
+    {
+      "file": "08-cin-rotation-90.jpg",
+      "expected_status": "success",
+      "precondition": "orientation detected and corrected before OCR",
+      "preparation": {
+        "extract": { "left": 585, "top": 65, "width": 680, "height": 1050 },
+        "rotateDegrees": 270
+      },
+      "fields": {
+        "first_name": "AMINE",
+        "last_name": "BERRADA",
+        "cin_number": "W223758",
+        "birth_date": "02/09/1988",
+        "expiry_date": "14/06/2033"
+      }
+    },
+    {
+      "file": "09-cin-ombre-main.jpg",
+      "expected_status": "partial",
+      "expected_behavior": "Keep only independently confirmed visible fields, return null for obscured fields, and recommend another unobstructed photo.",
+      "fields": {
+        "first_name": null,
+        "last_name": null,
+        "cin_number": null,
+        "birth_date": null,
+        "expiry_date": "18/08/2032"
+      }
+    },
+    {
+      "file": "10-cin-surexposee.jpg",
+      "expected_status": "success",
+      "fields": {
+        "first_name": "NABIL",
+        "last_name": "BENNANI",
+        "cin_number": "W174893",
+        "birth_date": "08/03/1972",
+        "expiry_date": "09/02/2031"
+      }
+    },
+    {
+      "file": "11-cin-lina-bien-prise.jpg",
+      "expected_status": "success",
+      "precondition": "replacement upload after 09-cin-ombre-main.jpg",
+      "fields": {
+        "first_name": "LINA",
+        "last_name": "IDRISSI",
+        "cin_number": "A749204",
+        "birth_date": "29/07/1995",
+        "expiry_date": "18/08/2032"
+      }
+    }
+  ],
+  "additional_non_image_test": {
+    "inputs": ["PDF", "TXT", "corrupted file"],
+    "expected_status": "FILE_REJECTED",
+    "ollama_call_expected": false
+  }
+}

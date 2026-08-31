@@ -1,0 +1,40 @@
+{
+  "file": "06-non-cin.jpg",
+  "expectedStatus": "not-cin",
+  "httpStatus": 200,
+  "analysis": {
+    "schemaVersion": "cin-reader.v1",
+    "engineVersion": "ocr-v1",
+    "document": {
+      "type": "cin_marocaine",
+      "side": "recto",
+      "script": "latin"
+    },
+    "warnings": [
+      "Le support ne correspond pas au périmètre d'une CIN marocaine au recto en caractères latins."
+    ],
+    "status": "not-cin",
+    "fields": {
+      "prénom": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "nom": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "dateNaissance": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "numeroCIN": {
+        "value": null,
+        "status": "uncertain"
+      },
+      "dateFinValidite": {
+        "value": null,
+        "status": "uncertain"
+      }
+    }
+  }
+}
