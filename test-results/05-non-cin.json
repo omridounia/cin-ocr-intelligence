@@ -1,5 +1,5 @@
 {
-  "file": "06-non-cin.jpg",
+  "file": "05-non-cin.jpg",
   "expectedStatus": "not-cin",
   "httpStatus": 200,
   "analysis": {

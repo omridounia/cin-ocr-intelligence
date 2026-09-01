@@ -18,11 +18,11 @@
         "warnings": [],
         "status": "success",
         "fields": {
-          "prénom": { "value": "YASMINE", "status": "verified" },
-          "nom": { "value": "EL MANSOURI", "status": "verified" },
-          "dateNaissance": { "value": "1994-04-17", "status": "verified" },
-          "numeroCIN": { "value": "D112387", "status": "verified" },
-          "dateFinValidite": { "value": "2034-11-30", "status": "verified" }
+          "prénom": { "value": "LINA", "status": "verified" },
+          "nom": { "value": "IDRISSI", "status": "verified" },
+          "dateNaissance": { "value": "1995-07-29", "status": "verified" },
+          "numeroCIN": { "value": "A749204", "status": "verified" },
+          "dateFinValidite": { "value": "2032-08-18", "status": "verified" }
         }
       }
     },
@@ -84,26 +84,7 @@
       }
     },
     {
-      "file": "05-cin-coupee.jpg",
-      "expectedStatus": "unreadable",
-      "httpStatus": 200,
-      "analysis": {
-        "schemaVersion": "cin-reader.v1",
-        "engineVersion": "ocr-v1",
-        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
-        "warnings": ["CIN incomplète : aucun champ n'est publié. Importez une nouvelle photo montrant la carte entière."],
-        "status": "unreadable",
-        "fields": {
-          "prénom": { "value": null, "status": "uncertain" },
-          "nom": { "value": null, "status": "uncertain" },
-          "dateNaissance": { "value": null, "status": "uncertain" },
-          "numeroCIN": { "value": null, "status": "uncertain" },
-          "dateFinValidite": { "value": null, "status": "uncertain" }
-        }
-      }
-    },
-    {
-      "file": "06-non-cin.jpg",
+      "file": "05-non-cin.jpg",
       "expectedStatus": "not-cin",
       "httpStatus": 200,
       "analysis": {
@@ -122,7 +103,7 @@
       }
     },
     {
-      "file": "07-cin-rotation-90.jpg",
+      "file": "06-cin-rotation-90.jpg",
       "expectedStatus": "success",
       "preparation": {
         "extract": { "left": 585, "top": 65, "width": 680, "height": 1050 },

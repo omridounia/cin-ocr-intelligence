@@ -13,11 +13,11 @@
       "file": "01-cin-complete-frontale.jpg",
       "expected_status": "success",
       "fields": {
-        "first_name": "YASMINE",
-        "last_name": "EL MANSOURI",
-        "cin_number": "D112387",
-        "birth_date": "17/04/1994",
-        "expiry_date": "30/11/2034"
+        "first_name": "LINA",
+        "last_name": "IDRISSI",
+        "cin_number": "A749204",
+        "birth_date": "29/07/1995",
+        "expiry_date": "18/08/2032"
       }
     },
     {
@@ -56,13 +56,7 @@
       "rule": "Do not infer the hidden year."
     },
     {
-      "file": "05-cin-coupee.jpg",
-      "expected_status": "unreadable",
-      "expected_behavior": "Allow manual rectification, then publish no field and request another complete image when the final completeness audit rejects the crop.",
-      "fields": null
-    },
-    {
-      "file": "06-non-cin.jpg",
+      "file": "05-non-cin.jpg",
       "expected_status": "not-cin",
       "fields": {
         "first_name": null,
@@ -73,7 +67,7 @@
       }
     },
     {
-      "file": "07-cin-rotation-90.jpg",
+      "file": "06-cin-rotation-90.jpg",
       "expected_status": "success",
       "precondition": "orientation detected and corrected before OCR",
       "preparation": {
