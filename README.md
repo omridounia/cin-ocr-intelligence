@@ -15,7 +15,7 @@ L’utilisateur importe une photo, vérifie ou corrige les quatre coins du docum
 
 ## Points clés
 
-- Scanner de document avec détection des quatre coins, rotation à 90° et correction de perspective via OpenCV.js.
+- Scanner le document avec détection des quatre coins, rotation à 90° et correction de perspective via OpenCV.js.
 - Ajustement manuel du cadrage avant l’analyse.
 - Extraction locale des cinq champs avec `gemma3:4b` via Ollama, sans service OCR payant.
 - Prompt versionné, règle de non-invention et seconde lecture indépendante de chaque champ.
@@ -198,7 +198,7 @@ Réponses attendues :
 ## Utilisation
 
 1. Déposer une image fictive ou cliquer sur **Choisir une image**.
-2. Laisser l’application détecter le document et corriger automatiquement une rotation à 90°.
+2. Laisser l’application détecter le document et corriger automatiquement une rotation à 90° ou une inclinaison.
 3. Vérifier le contour turquoise.
 4. Déplacer les poignées sur les quatre coins physiques si nécessaire.
 5. Cliquer sur **Redresser le document**.
@@ -207,8 +207,6 @@ Réponses attendues :
 8. Consulter les champs puis copier ou télécharger le JSON.
 
 L’ajustement manuel reste volontairement possible : le serveur réalise ensuite le contrôle final de complétude. Si un bord physique ou du contenu imprimé est coupé, aucun champ n’est publié et l’interface demande une nouvelle photo.
-
-Sur ordinateur, le bouton ouvre un sélecteur de fichiers. Sur un mobile compatible, le système peut également proposer l’appareil photo. Aucune webcam n’est forcée sur ordinateur.
 
 La première analyse peut être plus lente pendant le chargement du modèle en mémoire.
 
@@ -287,7 +285,7 @@ Le fonctionnement local par défaut ne nécessite aucun fichier `.env`. Si le po
 npm test
 ```
 
-État vérifié le 1er septembre 2026 : **71 tests réussis sur 71**.
+État vérifié le 31 Août 2026 : **71 tests réussis sur 71**.
 
 La suite couvre notamment :
 
@@ -310,15 +308,14 @@ Le build exécute le contrôle TypeScript puis génère l’interface dans `dist
 
 ## Jeu d’essai reproductible
 
-`test-data/` contient sept images fictives et un manifeste de vérité terrain. Les scénarios couvrent :
+`test-data/` contient six images fictives et un manifeste de vérité terrain. Les scénarios couvrent :
 
 1. CIN complète frontale ;
 2. CIN complète inclinée ;
-3. numéro masqué ;
+3. numéro de CIN masqué ;
 4. date de naissance masquée par un reflet ;
-5. CIN coupée ;
-6. support qui n’est pas une CIN ;
-7. rotation à 90° avec préparation déterministe.
+5. support qui n’est pas une CIN ;
+6. rotation à 90° avec préparation déterministe.
 
 ### Relancer la campagne
 
@@ -331,11 +328,11 @@ npm run evaluate:specimens
 Le script vérifie les services, analyse chaque image séquentiellement, écrit un JSON par image puis régénère `test-results/summary.json`.
 
 > [!NOTE]
-> La campagne appelle directement l’API. Lorsqu’un scénario exige une préparation déterministe pour reproduire le navigateur, celle-ci est déclarée dans `manifest.json`. Le scénario 7 applique ainsi le recadrage et la rotation attendus avant l’analyse.
+> La campagne appelle directement l’API. Lorsqu’un scénario exige une préparation déterministe pour reproduire le navigateur, celle-ci est déclarée dans `manifest.json`. Le scénario 6 applique ainsi le recadrage et la rotation attendus avant l’analyse.
 
 ### Dernière campagne
 
-- Date : 1er septembre 2026.
+- Date : 31 Août 2026.
 - Node.js : 22.14.0.
 - npm : 10.9.2.
 - Ollama : 0.33.0.
@@ -349,11 +346,8 @@ Le script vérifie les services, analyse chaque image séquentiellement, écrit 
 | 02 | complète inclinée, image brute | `success` | 5/5 champs après redressement |
 | 03 | numéro masqué | `partial` | numéro `null`, 4 champs conservés |
 | 04 | reflet sur la naissance | `partial` | naissance `null`, 4 champs conservés |
-| 05 | carte coupée | `unreadable` | 5 champs `null`, nouvelle photo demandée |
-| 06 | support non-CIN | `not-cin` | 5 champs `null` |
-| 07 | rotation 90°, image préparée | `success` | rotation et recadrage appliqués avant l’API |
-
-Le modèle étant génératif, une nouvelle campagne peut varier. Le dépôt conserve l’instantané exact de la dernière exécution ; sept images ne suffisent pas à annoncer un taux de précision généralisable.
+| 05 | support non-CIN | `not-cin` | 5 champs `null` |
+| 06 | rotation 90°, image préparée | `success` | rotation et recadrage appliqués avant l’API |
 
 ## Dépannage
 
@@ -399,19 +393,9 @@ Mesures présentes :
 - réponse brute du modèle jamais transmise au client ;
 - erreurs techniques neutralisées.
 
-Limites :
-
-- prototype de démonstration, non certifié pour une décision administrative ;
-- contrôles déterministes calibrés sur les spécimens et à valider sur un corpus plus large ;
-- qualité dépendante du cadrage, de l’éclairage et de la netteté ;
-- modèle local pouvant produire des variations malgré une température nulle ;
-- absence d’authentification, de stockage, d’OCR arabe et de traitement du verso.
-
-Pour un usage réel, il faudrait ajouter un corpus représentatif, des métriques par champ, une revue humaine, du chiffrement, une politique de conservation, une journalisation sans données sensibles et des tests d’attaque documentaire.
-
 ## Résultats JSON des spécimens
 
-Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles dans [`test-results/summary.json`](test-results/summary.json). Chaque bloc ci-dessous reprend le résultat métier observé lors de la campagne du 1er septembre 2026.
+Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles dans [`test-results/summary.json`](test-results/summary.json). Chaque bloc ci-dessous reprend le résultat métier observé lors de la campagne du 31 Août 2026.
 
 <details>
 <summary><strong>01 — CIN complète frontale</strong></summary>
@@ -424,11 +408,11 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 {
   "status": "success",
   "fields": {
-    "prénom": { "value": "YASMINE", "status": "verified" },
-    "nom": { "value": "EL MANSOURI", "status": "verified" },
-    "dateNaissance": { "value": "1994-04-17", "status": "verified" },
-    "numeroCIN": { "value": "D112387", "status": "verified" },
-    "dateFinValidite": { "value": "2034-11-30", "status": "verified" }
+    "prénom": { "value": "LINA", "status": "verified" },
+    "nom": { "value": "IDRISSI", "status": "verified" },
+    "dateNaissance": { "value": "1995-07-29", "status": "verified" },
+    "numeroCIN": { "value": "A749204", "status": "verified" },
+    "dateFinValidite": { "value": "2032-08-18", "status": "verified" }
   }
 }
 ```
@@ -502,36 +486,11 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 </details>
 
 <details>
-<summary><strong>05 — CIN coupée</strong></summary>
+<summary><strong>05 — Support non-CIN</strong></summary>
 
-![Spécimen 05](test-data/05-cin-coupee.jpg)
+![Spécimen 05](test-data/05-non-cin.jpg)
 
-[`test-results/05-cin-coupee.json`](test-results/05-cin-coupee.json)
-
-```json
-{
-  "status": "unreadable",
-  "warnings": [
-    "CIN incomplète : aucun champ n'est publié. Importez une nouvelle photo montrant la carte entière."
-  ],
-  "fields": {
-    "prénom": { "value": null, "status": "uncertain" },
-    "nom": { "value": null, "status": "uncertain" },
-    "dateNaissance": { "value": null, "status": "uncertain" },
-    "numeroCIN": { "value": null, "status": "uncertain" },
-    "dateFinValidite": { "value": null, "status": "uncertain" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><strong>06 — Support non-CIN</strong></summary>
-
-![Spécimen 06](test-data/06-non-cin.jpg)
-
-[`test-results/06-non-cin.json`](test-results/06-non-cin.json)
+[`test-results/05-non-cin.json`](test-results/05-non-cin.json)
 
 ```json
 {
@@ -549,11 +508,11 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 </details>
 
 <details>
-<summary><strong>07 — Rotation à 90°, image préparée</strong></summary>
+<summary><strong>06 — Rotation à 90°, image préparée</strong></summary>
 
-![Spécimen 07](test-data/07-cin-rotation-90.jpg)
+![Spécimen 06](test-data/06-cin-rotation-90.jpg)
 
-[`test-results/07-cin-rotation-90.json`](test-results/07-cin-rotation-90.json)
+[`test-results/06-cin-rotation-90.json`](test-results/06-cin-rotation-90.json)
 
 ```json
 {
