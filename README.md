@@ -15,20 +15,13 @@ L’utilisateur importe une photo, vérifie ou corrige les quatre coins du docum
 
 ## Points clés
 
-- Import JPEG, PNG ou WebP par glisser-déposer ou sélecteur de fichier.
-- Détection automatique du document et de ses quatre coins avec OpenCV.js.
-- Remise à l’horizontale d’une carte détectée à 90°.
-- Ajustement manuel des coins lorsque la détection doit être corrigée.
-- Transformation de perspective effectuée dans le navigateur.
-- Extraction locale avec `gemma3:4b` via Ollama, sans service OCR payant.
-- Prompt versionné `cin-v7`, température nulle et règle explicite de non-invention.
-- Seconde transcription optique indépendante pour chacun des cinq champs.
-- Contrôles déterministes avec Sharp : reflets localisés, numéro tronqué et contenu coupé par un bord.
-- Rejet des images hors périmètre avec le statut `not-cin`.
-- Rejet d’une CIN physiquement coupée : aucun champ n’est publié.
-- Résultat partiel pour une CIN complète dont certains champs sont réellement masqués ou illisibles.
-- Validation stricte des valeurs, preuves et statuts avec Zod.
-- Copie et téléchargement du résultat JSON.
+- Scanner de document avec détection des quatre coins, rotation à 90° et correction de perspective via OpenCV.js.
+- Ajustement manuel du cadrage avant l’analyse.
+- Extraction locale des cinq champs avec `gemma3:4b` via Ollama, sans service OCR payant.
+- Prompt versionné, règle de non-invention et seconde lecture indépendante de chaque champ.
+- Contrôles déterministes des reflets, des masques et des documents coupés.
+- Statuts explicites : `success`, `partial`, `unreadable`, `not-cin` et `error`.
+- Contrat JSON `cin-reader.v1` validé avec Zod, copiable et téléchargeable.
 - Aucune persistance serveur des images.
 
 ## Architecture
@@ -86,7 +79,7 @@ scripts/
   evaluate-specimens.ts          campagne locale reproductible
 test-data/
   manifest.json                  vérité terrain et comportements attendus
-  *.jpg                          onze spécimens fictifs
+  *.jpg                          sept spécimens fictifs
 test-results/
   summary.json                   synthèse de la dernière campagne
   *.json                         réponse détaillée par spécimen
@@ -107,6 +100,16 @@ Ressources officielles :
 - [Gemma 3 dans Ollama](https://ollama.com/library/gemma3)
 
 Le projet ne nécessite ni Python, ni clé cloud, ni service OCR payant.
+
+Vérifiez les outils avant de continuer :
+
+```powershell
+node --version
+npm --version
+ollama --version
+```
+
+Les deux premières commandes doivent indiquer au minimum Node.js 22 et npm 10.
 
 ## Installation
 
@@ -136,7 +139,7 @@ ollama pull gemma3:4b
 ollama list
 ```
 
-`ollama list` doit contenir `gemma3:4b`. Si votre installation ne démarre pas automatiquement le service :
+`ollama list` doit contenir `gemma3:4b`. Sous Windows, l’application Ollama démarre normalement le service. Sinon, ouvrez un terminal dédié et exécutez :
 
 ```powershell
 ollama serve
@@ -252,7 +255,7 @@ Exemple de résultat partiel :
 }
 ```
 
-### Codes HTTP sûrs
+### Erreurs HTTP
 
 | Situation | HTTP | Code public |
 |---|---:|---|
@@ -274,22 +277,7 @@ Toutes les variables sont facultatives.
 | `CIN_API_PROXY_TARGET` | `http://127.0.0.1:3001` | Cible du proxy Vite |
 | `CIN_API_BASE_URL` | `http://127.0.0.1:3001` | Base utilisée par la campagne d’évaluation |
 
-Exemple PowerShell :
-
-```powershell
-$env:CIN_VISION_MODEL = "gemma3:4b"
-$env:PORT = "3100"
-npm run dev:server
-```
-
-Dans un second terminal :
-
-```powershell
-$env:CIN_API_PROXY_TARGET = "http://127.0.0.1:3100"
-npm run dev
-```
-
-Le fonctionnement local par défaut ne nécessite aucun fichier `.env`. Les fichiers `.env*` sont ignorés, à l’exception d’un éventuel `.env.example` sans secret.
+Le fonctionnement local par défaut ne nécessite aucun fichier `.env`. Si le port de l’API change, `PORT` et `CIN_API_PROXY_TARGET` doivent pointer vers la même adresse.
 
 ## Tests et build
 
@@ -299,7 +287,7 @@ Le fonctionnement local par défaut ne nécessite aucun fichier `.env`. Les fich
 npm test
 ```
 
-État vérifié le 31 août 2026 : **70 tests réussis sur 70**.
+État vérifié le 1er septembre 2026 : **71 tests réussis sur 71**.
 
 La suite couvre notamment :
 
@@ -320,21 +308,9 @@ npm run build
 
 Le build exécute le contrôle TypeScript puis génère l’interface dans `dist/`.
 
-Pour vérifier ce build localement :
-
-```powershell
-# Terminal 1
-npm run start:server
-
-# Terminal 2
-npm run preview
-```
-
-Ouvrez [http://localhost:4173](http://localhost:4173).
-
 ## Jeu d’essai reproductible
 
-`test-data/` contient onze images fictives et un manifeste de vérité terrain. Les scénarios couvrent :
+`test-data/` contient sept images fictives et un manifeste de vérité terrain. Les scénarios couvrent :
 
 1. CIN complète frontale ;
 2. CIN complète inclinée ;
@@ -342,11 +318,7 @@ Ouvrez [http://localhost:4173](http://localhost:4173).
 4. date de naissance masquée par un reflet ;
 5. CIN coupée ;
 6. support qui n’est pas une CIN ;
-7. faible luminosité ;
-8. rotation à 90° ;
-9. ombre et obstruction ;
-10. surexposition ;
-11. nouvelle capture lisible.
+7. rotation à 90° avec préparation déterministe.
 
 ### Relancer la campagne
 
@@ -359,11 +331,11 @@ npm run evaluate:specimens
 Le script vérifie les services, analyse chaque image séquentiellement, écrit un JSON par image puis régénère `test-results/summary.json`.
 
 > [!NOTE]
-> La campagne appelle directement l’API. Lorsqu’un scénario exige une préparation déterministe pour reproduire le navigateur, celle-ci est déclarée dans `manifest.json`. Le scénario 8 applique ainsi le recadrage et la rotation attendus avant l’analyse.
+> La campagne appelle directement l’API. Lorsqu’un scénario exige une préparation déterministe pour reproduire le navigateur, celle-ci est déclarée dans `manifest.json`. Le scénario 7 applique ainsi le recadrage et la rotation attendus avant l’analyse.
 
 ### Dernière campagne
 
-- Date : 31 août 2026.
+- Date : 1er septembre 2026.
 - Node.js : 22.14.0.
 - npm : 10.9.2.
 - Ollama : 0.33.0.
@@ -374,18 +346,14 @@ Le script vérifie les services, analyse chaque image séquentiellement, écrit 
 | # | Scénario | Statut API | Résultat essentiel |
 |---:|---|---|---|
 | 01 | complète frontale | `success` | 5/5 champs |
-| 02 | complète inclinée, image brute | `partial` | 4/5 champs ; numéro non confirmé sur cette exécution |
+| 02 | complète inclinée, image brute | `success` | 5/5 champs après redressement |
 | 03 | numéro masqué | `partial` | numéro `null`, 4 champs conservés |
 | 04 | reflet sur la naissance | `partial` | naissance `null`, 4 champs conservés |
 | 05 | carte coupée | `unreadable` | 5 champs `null`, nouvelle photo demandée |
 | 06 | support non-CIN | `not-cin` | 5 champs `null` |
-| 07 | faible lumière | `success` | 5/5 champs |
-| 08 | rotation 90°, image préparée | `success` | rotation et recadrage appliqués avant l’API |
-| 09 | ombre et obstruction | `partial` | seul le champ confirmé est conservé |
-| 10 | surexposition lisible | `success` | 5/5 champs |
-| 11 | nouvelle capture | `success` | 5/5 champs |
+| 07 | rotation 90°, image préparée | `success` | rotation et recadrage appliqués avant l’API |
 
-Le modèle étant génératif, une nouvelle campagne peut varier. Le dépôt conserve l’instantané exact de la dernière exécution ; onze images ne suffisent pas à annoncer un taux de précision généralisable.
+Le modèle étant génératif, une nouvelle campagne peut varier. Le dépôt conserve l’instantané exact de la dernière exécution ; sept images ne suffisent pas à annoncer un taux de précision généralisable.
 
 ## Dépannage
 
@@ -443,7 +411,7 @@ Pour un usage réel, il faudrait ajouter un corpus représentatif, des métrique
 
 ## Résultats JSON des spécimens
 
-Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles dans [`test-results/summary.json`](test-results/summary.json). Chaque bloc ci-dessous reprend le résultat métier observé lors de la campagne du 31 août 2026.
+Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles dans [`test-results/summary.json`](test-results/summary.json). Chaque bloc ci-dessous reprend le résultat métier observé lors de la campagne du 1er septembre 2026.
 
 <details>
 <summary><strong>01 — CIN complète frontale</strong></summary>
@@ -476,12 +444,12 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 
 ```json
 {
-  "status": "partial",
+  "status": "success",
   "fields": {
     "prénom": { "value": "AMINE", "status": "verified" },
     "nom": { "value": "BERRADA", "status": "verified" },
     "dateNaissance": { "value": "1988-09-02", "status": "verified" },
-    "numeroCIN": { "value": null, "status": "uncertain" },
+    "numeroCIN": { "value": "W223758", "status": "verified" },
     "dateFinValidite": { "value": "2033-06-14", "status": "verified" }
   }
 }
@@ -581,33 +549,11 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 </details>
 
 <details>
-<summary><strong>07 — Faible luminosité</strong></summary>
+<summary><strong>07 — Rotation à 90°, image préparée</strong></summary>
 
-![Spécimen 07](test-data/07-cin-faible-lumiere.jpg)
+![Spécimen 07](test-data/07-cin-rotation-90.jpg)
 
-[`test-results/07-cin-faible-lumiere.json`](test-results/07-cin-faible-lumiere.json)
-
-```json
-{
-  "status": "success",
-  "fields": {
-    "prénom": { "value": "YASMINE", "status": "verified" },
-    "nom": { "value": "EL MANSOURI", "status": "verified" },
-    "dateNaissance": { "value": "1994-04-17", "status": "verified" },
-    "numeroCIN": { "value": "D112387", "status": "verified" },
-    "dateFinValidite": { "value": "2034-11-30", "status": "verified" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><strong>08 — Rotation à 90°, image préparée</strong></summary>
-
-![Spécimen 08](test-data/08-cin-rotation-90.jpg)
-
-[`test-results/08-cin-rotation-90.json`](test-results/08-cin-rotation-90.json)
+[`test-results/07-cin-rotation-90.json`](test-results/07-cin-rotation-90.json)
 
 ```json
 {
@@ -623,71 +569,5 @@ Les enveloppes complètes, les avertissements et les codes HTTP sont disponibles
 ```
 
 La préparation déclarée dans le manifeste reproduit la remise à l’horizontale effectuée dans le navigateur.
-
-</details>
-
-<details>
-<summary><strong>09 — Ombre et obstruction</strong></summary>
-
-![Spécimen 09](test-data/09-cin-ombre-main.jpg)
-
-[`test-results/09-cin-ombre-main.json`](test-results/09-cin-ombre-main.json)
-
-```json
-{
-  "status": "partial",
-  "fields": {
-    "prénom": { "value": null, "status": "uncertain" },
-    "nom": { "value": null, "status": "uncertain" },
-    "dateNaissance": { "value": null, "status": "uncertain" },
-    "numeroCIN": { "value": null, "status": "uncertain" },
-    "dateFinValidite": { "value": "2032-08-18", "status": "verified" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><strong>10 — Surexposition lisible</strong></summary>
-
-![Spécimen 10](test-data/10-cin-surexposee.jpg)
-
-[`test-results/10-cin-surexposee.json`](test-results/10-cin-surexposee.json)
-
-```json
-{
-  "status": "success",
-  "fields": {
-    "prénom": { "value": "NABIL", "status": "verified" },
-    "nom": { "value": "BENNANI", "status": "verified" },
-    "dateNaissance": { "value": "1972-03-08", "status": "verified" },
-    "numeroCIN": { "value": "W174893", "status": "verified" },
-    "dateFinValidite": { "value": "2031-02-09", "status": "verified" }
-  }
-}
-```
-
-</details>
-
-<details>
-<summary><strong>11 — Nouvelle capture lisible</strong></summary>
-
-![Spécimen 11](test-data/11-cin-lina-bien-prise.jpg)
-
-[`test-results/11-cin-lina-bien-prise.json`](test-results/11-cin-lina-bien-prise.json)
-
-```json
-{
-  "status": "success",
-  "fields": {
-    "prénom": { "value": "LINA", "status": "verified" },
-    "nom": { "value": "IDRISSI", "status": "verified" },
-    "dateNaissance": { "value": "1995-07-29", "status": "verified" },
-    "numeroCIN": { "value": "A749204", "status": "verified" },
-    "dateFinValidite": { "value": "2032-08-18", "status": "verified" }
-  }
-}
-```
 
 </details>

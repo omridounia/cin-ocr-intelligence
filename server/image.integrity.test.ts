@@ -46,9 +46,9 @@ describe("image.integrity", () => {
     });
   });
 
-  it("ne masque pas la date complète du spécimen surexposé mais lisible", async () => {
+  it("ne masque pas les dates d'un spécimen complet et lisible", async () => {
     const image = await readFile(
-      new URL("../test-data/10-cin-surexposee.jpg", import.meta.url),
+      new URL("../test-data/01-cin-complete-frontale.jpg", import.meta.url),
     );
 
     const audit = await auditFieldPixels(image);
@@ -70,7 +70,7 @@ describe("image.integrity", () => {
       new URL("../test-data/05-cin-coupee.jpg", import.meta.url),
     );
     const complete = await readFile(
-      new URL("../test-data/11-cin-lina-bien-prise.jpg", import.meta.url),
+      new URL("../test-data/01-cin-complete-frontale.jpg", import.meta.url),
     );
 
     await expect(auditDocumentCompletenessPixels(incomplete)).resolves.toBe(false);

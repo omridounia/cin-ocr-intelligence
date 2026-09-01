@@ -1,6 +1,6 @@
 {
   "file": "02-cin-complete-inclinee.jpg",
-  "expectedStatus": "success-or-genuine-partial",
+  "expectedStatus": "success",
   "httpStatus": 200,
   "analysis": {
     "schemaVersion": "cin-reader.v1",
@@ -10,10 +10,8 @@
       "side": "recto",
       "script": "latin"
     },
-    "warnings": [
-      "Le numéro CIN n'a pas été confirmé par la seconde lecture optique."
-    ],
-    "status": "partial",
+    "warnings": [],
+    "status": "success",
     "fields": {
       "prénom": {
         "value": "AMINE",
@@ -28,8 +26,8 @@
         "status": "verified"
       },
       "numeroCIN": {
-        "value": null,
-        "status": "uncertain"
+        "value": "W223758",
+        "status": "verified"
       },
       "dateFinValidite": {
         "value": "2033-06-14",

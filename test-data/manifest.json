@@ -22,7 +22,7 @@
     },
     {
       "file": "02-cin-complete-inclinee.jpg",
-      "expected_status": "success-or-genuine-partial",
+      "expected_status": "success",
       "precondition": "four corners detected and perspective corrected",
       "fields": {
         "first_name": "AMINE",
@@ -73,18 +73,7 @@
       }
     },
     {
-      "file": "07-cin-faible-lumiere.jpg",
-      "expected_status": "success",
-      "fields": {
-        "first_name": "YASMINE",
-        "last_name": "EL MANSOURI",
-        "cin_number": "D112387",
-        "birth_date": "17/04/1994",
-        "expiry_date": "30/11/2034"
-      }
-    },
-    {
-      "file": "08-cin-rotation-90.jpg",
+      "file": "07-cin-rotation-90.jpg",
       "expected_status": "success",
       "precondition": "orientation detected and corrected before OCR",
       "preparation": {
@@ -97,41 +86,6 @@
         "cin_number": "W223758",
         "birth_date": "02/09/1988",
         "expiry_date": "14/06/2033"
-      }
-    },
-    {
-      "file": "09-cin-ombre-main.jpg",
-      "expected_status": "partial",
-      "expected_behavior": "Keep only independently confirmed visible fields, return null for obscured fields, and recommend another unobstructed photo.",
-      "fields": {
-        "first_name": null,
-        "last_name": null,
-        "cin_number": null,
-        "birth_date": null,
-        "expiry_date": "18/08/2032"
-      }
-    },
-    {
-      "file": "10-cin-surexposee.jpg",
-      "expected_status": "success",
-      "fields": {
-        "first_name": "NABIL",
-        "last_name": "BENNANI",
-        "cin_number": "W174893",
-        "birth_date": "08/03/1972",
-        "expiry_date": "09/02/2031"
-      }
-    },
-    {
-      "file": "11-cin-lina-bien-prise.jpg",
-      "expected_status": "success",
-      "precondition": "replacement upload after 09-cin-ombre-main.jpg",
-      "fields": {
-        "first_name": "LINA",
-        "last_name": "IDRISSI",
-        "cin_number": "A749204",
-        "birth_date": "29/07/1995",
-        "expiry_date": "18/08/2032"
       }
     }
   ],

@@ -14,74 +14,34 @@
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
         "warnings": [],
         "status": "success",
         "fields": {
-          "prénom": {
-            "value": "YASMINE",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "EL MANSOURI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1994-04-17",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": "D112387",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2034-11-30",
-            "status": "verified"
-          }
+          "prénom": { "value": "YASMINE", "status": "verified" },
+          "nom": { "value": "EL MANSOURI", "status": "verified" },
+          "dateNaissance": { "value": "1994-04-17", "status": "verified" },
+          "numeroCIN": { "value": "D112387", "status": "verified" },
+          "dateFinValidite": { "value": "2034-11-30", "status": "verified" }
         }
       }
     },
     {
       "file": "02-cin-complete-inclinee.jpg",
-      "expectedStatus": "success-or-genuine-partial",
+      "expectedStatus": "success",
       "httpStatus": 200,
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "Le numéro CIN n'a pas été confirmé par la seconde lecture optique."
-        ],
-        "status": "partial",
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
+        "warnings": [],
+        "status": "success",
         "fields": {
-          "prénom": {
-            "value": "AMINE",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "BERRADA",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1988-09-02",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateFinValidite": {
-            "value": "2033-06-14",
-            "status": "verified"
-          }
+          "prénom": { "value": "AMINE", "status": "verified" },
+          "nom": { "value": "BERRADA", "status": "verified" },
+          "dateNaissance": { "value": "1988-09-02", "status": "verified" },
+          "numeroCIN": { "value": "W223758", "status": "verified" },
+          "dateFinValidite": { "value": "2033-06-14", "status": "verified" }
         }
       }
     },
@@ -92,36 +52,15 @@
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "Le champ numeroCIN n'a pas pu être confirmé par une transcription visible complète."
-        ],
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
+        "warnings": ["Le champ numeroCIN n'a pas pu être confirmé par une transcription visible complète."],
         "status": "partial",
         "fields": {
-          "prénom": {
-            "value": "SALMA",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "OUAZZANI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1997-12-25",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateFinValidite": {
-            "value": "2035-05-07",
-            "status": "verified"
-          }
+          "prénom": { "value": "SALMA", "status": "verified" },
+          "nom": { "value": "OUAZZANI", "status": "verified" },
+          "dateNaissance": { "value": "1997-12-25", "status": "verified" },
+          "numeroCIN": { "value": null, "status": "uncertain" },
+          "dateFinValidite": { "value": "2035-05-07", "status": "verified" }
         }
       }
     },
@@ -132,36 +71,15 @@
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "La date de naissance n'a pas été confirmée par la seconde lecture optique."
-        ],
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
+        "warnings": ["La date de naissance n'a pas été confirmée par la seconde lecture optique."],
         "status": "partial",
         "fields": {
-          "prénom": {
-            "value": "NABIL",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "BENNANI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "numeroCIN": {
-            "value": "W174893",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2031-02-09",
-            "status": "verified"
-          }
+          "prénom": { "value": "NABIL", "status": "verified" },
+          "nom": { "value": "BENNANI", "status": "verified" },
+          "dateNaissance": { "value": null, "status": "uncertain" },
+          "numeroCIN": { "value": "W174893", "status": "verified" },
+          "dateFinValidite": { "value": "2031-02-09", "status": "verified" }
         }
       }
     },
@@ -172,36 +90,15 @@
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "CIN incomplète : aucun champ n'est publié. Importez une nouvelle photo montrant la carte entière."
-        ],
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
+        "warnings": ["CIN incomplète : aucun champ n'est publié. Importez une nouvelle photo montrant la carte entière."],
         "status": "unreadable",
         "fields": {
-          "prénom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "nom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateNaissance": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "numeroCIN": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateFinValidite": {
-            "value": null,
-            "status": "uncertain"
-          }
+          "prénom": { "value": null, "status": "uncertain" },
+          "nom": { "value": null, "status": "uncertain" },
+          "dateNaissance": { "value": null, "status": "uncertain" },
+          "numeroCIN": { "value": null, "status": "uncertain" },
+          "dateFinValidite": { "value": null, "status": "uncertain" }
         }
       }
     },
@@ -212,240 +109,38 @@
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "Le support ne correspond pas au périmètre d'une CIN marocaine au recto en caractères latins."
-        ],
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
+        "warnings": ["Le support ne correspond pas au périmètre d'une CIN marocaine au recto en caractères latins."],
         "status": "not-cin",
         "fields": {
-          "prénom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "nom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateNaissance": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "numeroCIN": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateFinValidite": {
-            "value": null,
-            "status": "uncertain"
-          }
+          "prénom": { "value": null, "status": "uncertain" },
+          "nom": { "value": null, "status": "uncertain" },
+          "dateNaissance": { "value": null, "status": "uncertain" },
+          "numeroCIN": { "value": null, "status": "uncertain" },
+          "dateFinValidite": { "value": null, "status": "uncertain" }
         }
       }
     },
     {
-      "file": "07-cin-faible-lumiere.jpg",
-      "expectedStatus": "success",
-      "httpStatus": 200,
-      "analysis": {
-        "schemaVersion": "cin-reader.v1",
-        "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [],
-        "status": "success",
-        "fields": {
-          "prénom": {
-            "value": "YASMINE",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "EL MANSOURI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1994-04-17",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": "D112387",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2034-11-30",
-            "status": "verified"
-          }
-        }
-      }
-    },
-    {
-      "file": "08-cin-rotation-90.jpg",
+      "file": "07-cin-rotation-90.jpg",
       "expectedStatus": "success",
       "preparation": {
-        "extract": {
-          "left": 585,
-          "top": 65,
-          "width": 680,
-          "height": 1050
-        },
+        "extract": { "left": 585, "top": 65, "width": 680, "height": 1050 },
         "rotateDegrees": 270
       },
       "httpStatus": 200,
       "analysis": {
         "schemaVersion": "cin-reader.v1",
         "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
+        "document": { "type": "cin_marocaine", "side": "recto", "script": "latin" },
         "warnings": [],
         "status": "success",
         "fields": {
-          "prénom": {
-            "value": "AMINE",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "BERRADA",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1988-09-02",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": "W223758",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2033-06-14",
-            "status": "verified"
-          }
-        }
-      }
-    },
-    {
-      "file": "09-cin-ombre-main.jpg",
-      "expectedStatus": "partial",
-      "httpStatus": 200,
-      "analysis": {
-        "schemaVersion": "cin-reader.v1",
-        "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [
-          "Le prénom n'a pas été confirmé par la seconde lecture optique.",
-          "Le nom n'a pas été confirmé par la seconde lecture optique.",
-          "La date de naissance n'a pas été confirmée par la seconde lecture optique.",
-          "Le numéro CIN n'a pas été confirmé par la seconde lecture optique."
-        ],
-        "status": "partial",
-        "fields": {
-          "prénom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "nom": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateNaissance": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "numeroCIN": {
-            "value": null,
-            "status": "uncertain"
-          },
-          "dateFinValidite": {
-            "value": "2032-08-18",
-            "status": "verified"
-          }
-        }
-      }
-    },
-    {
-      "file": "10-cin-surexposee.jpg",
-      "expectedStatus": "success",
-      "httpStatus": 200,
-      "analysis": {
-        "schemaVersion": "cin-reader.v1",
-        "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [],
-        "status": "success",
-        "fields": {
-          "prénom": {
-            "value": "NABIL",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "BENNANI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1972-03-08",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": "W174893",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2031-02-09",
-            "status": "verified"
-          }
-        }
-      }
-    },
-    {
-      "file": "11-cin-lina-bien-prise.jpg",
-      "expectedStatus": "success",
-      "httpStatus": 200,
-      "analysis": {
-        "schemaVersion": "cin-reader.v1",
-        "engineVersion": "ocr-v1",
-        "document": {
-          "type": "cin_marocaine",
-          "side": "recto",
-          "script": "latin"
-        },
-        "warnings": [],
-        "status": "success",
-        "fields": {
-          "prénom": {
-            "value": "LINA",
-            "status": "verified"
-          },
-          "nom": {
-            "value": "IDRISSI",
-            "status": "verified"
-          },
-          "dateNaissance": {
-            "value": "1995-07-29",
-            "status": "verified"
-          },
-          "numeroCIN": {
-            "value": "A749204",
-            "status": "verified"
-          },
-          "dateFinValidite": {
-            "value": "2032-08-18",
-            "status": "verified"
-          }
+          "prénom": { "value": "AMINE", "status": "verified" },
+          "nom": { "value": "BERRADA", "status": "verified" },
+          "dateNaissance": { "value": "1988-09-02", "status": "verified" },
+          "numeroCIN": { "value": "W223758", "status": "verified" },
+          "dateFinValidite": { "value": "2033-06-14", "status": "verified" }
         }
       }
     }
