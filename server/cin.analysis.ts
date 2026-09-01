@@ -167,11 +167,15 @@ async function applyIndependentFieldAudit(
   if (audit?.documentClassification === "not-cin") {
     return createNotCinAnalysis();
   }
-  if (audit?.documentCompleteness === "incomplete" || documentPixelsAreComplete === false) {
+  if (audit?.documentCompleteness === "incomplete") {
     return createIncompleteCinAnalysis();
   }
 
-  const needsTranscriptionRetry = CIN_FIELD_NAMES.some((fieldName) => {
+  const needsCompletenessConfirmation = (
+    documentPixelsAreComplete === false &&
+    audit?.documentCompleteness !== "complete"
+  );
+  const needsTranscriptionRetry = needsCompletenessConfirmation || CIN_FIELD_NAMES.some((fieldName) => {
     const field = analysis.fields[fieldName];
     return (
       field.status === "verified" &&
@@ -193,6 +197,19 @@ async function applyIndependentFieldAudit(
     return createNotCinAnalysis();
   }
   if (retryAudit?.documentCompleteness === "incomplete") {
+    return createIncompleteCinAnalysis();
+  }
+
+  // Après un redressement, les bords physiques de la carte coïncident
+  // normalement avec ceux de l'image. Le contrôle de pixels peut alors
+  // confondre un texte proche du bord avec un texte réellement tronqué.
+  // Une confirmation visuelle explicite de complétude prime sur ce signal ;
+  // sans confirmation, le rejet strict d'une image suspecte reste conservé.
+  const visionConfirmsCompleteness = (
+    audit?.documentCompleteness === "complete" ||
+    retryAudit?.documentCompleteness === "complete"
+  );
+  if (documentPixelsAreComplete === false && !visionConfirmsCompleteness) {
     return createIncompleteCinAnalysis();
   }
 

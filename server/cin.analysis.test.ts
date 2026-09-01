@@ -165,6 +165,55 @@ describe("cin.analysis", () => {
     });
   });
 
+  it("conserve une CIN redressée lorsque la vision confirme sa complétude malgré un faux signal de bord", async () => {
+    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
+    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
+    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
+      schemaVersion: "cin-reader.v1",
+      status: "success",
+      document: { type: "cin_marocaine", side: "recto", script: "latin" },
+      engineVersion: "ocr-v1",
+      warnings: [],
+      fields: {
+        prénom: { value: "AMINE", status: "verified" },
+        nom: { value: "BERRADA", status: "verified" },
+        dateNaissance: { value: "1988-09-02", status: "verified" },
+        numeroCIN: { value: "W223758", status: "verified" },
+        dateFinValidite: { value: "2033-06-14", status: "verified" },
+      },
+    });
+    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue({
+      documentClassification: "cin",
+      documentCompleteness: "complete",
+      identityLine1: { fullyVisible: true, transcription: "AMINE" },
+      identityLine2: { fullyVisible: true, transcription: "BERRADA" },
+      prénom: { fullyVisible: true, transcription: "AMINE" },
+      nom: { fullyVisible: true, transcription: "BERRADA" },
+      dateNaissance: { fullyVisible: true, transcription: "02/09/1988" },
+      numeroCIN: { fullyVisible: true, transcription: "W223758" },
+      dateFinValidite: { fullyVisible: true, transcription: "14/06/2033" },
+    });
+    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
+      nom: true,
+      prénom: true,
+      dateNaissance: true,
+      numeroCIN: true,
+      dateFinValidite: true,
+    });
+    vi.spyOn(imageIntegrity, "auditDocumentCompletenessPixels").mockResolvedValue(false);
+
+    await expect(analyzeCinUpload({})).resolves.toMatchObject({
+      status: "success",
+      fields: {
+        prénom: { value: "AMINE", status: "verified" },
+        nom: { value: "BERRADA", status: "verified" },
+        dateNaissance: { value: "1988-09-02", status: "verified" },
+        numeroCIN: { value: "W223758", status: "verified" },
+        dateFinValidite: { value: "2033-06-14", status: "verified" },
+      },
+    });
+  });
+
   it("rejette un fichier avant tout appel au moteur local", async () => {
     vi.spyOn(uploadValidation, "validateUpload").mockImplementation(() => {
       throw new uploadValidation.UploadValidationError(
