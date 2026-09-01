@@ -25,77 +25,6 @@ const FIELD_REGIONS: Record<CinFieldName, NormalizedRegion> = {
   dateFinValidite: { left: 0.63, top: 0.79, right: 0.85, bottom: 0.94 },
 };
 
-const GLARE_SENSITIVE_FIELDS = new Set<CinFieldName>([
-  "dateNaissance",
-  "numeroCIN",
-  "dateFinValidite",
-]);
-
-type BoundarySide = "left" | "right" | "top" | "bottom";
-
-/**
- * Détecte des caractères sombres interrompus par le bord de l'image. Une
- * bordure continue de carte n'est pas assimilée à du texte coupé : plusieurs
- * groupes alternant pixels très clairs et très sombres doivent toucher le
- * même bord.
- */
-export function hasClippedBoundaryContent(
-  pixels: Uint8Array,
-  width: number,
-  height: number,
-  channels: number,
-): boolean {
-  if (width < 40 || height < 40 || channels < 3) return true;
-
-  const thickness = Math.max(3, Math.floor(Math.min(width, height) * 0.012));
-  const sides: BoundarySide[] = ["left", "right", "top", "bottom"];
-
-  return sides.some((side) => {
-    const length = side === "left" || side === "right" ? height : width;
-    let mixedPositions = 0;
-    let mixedSegments = 0;
-    let insideSegment = false;
-
-    for (let position = 0; position < length; position += 1) {
-      let darkPixels = 0;
-      let brightPixels = 0;
-
-      for (let offset = 0; offset < thickness; offset += 1) {
-        const x = side === "left"
-          ? offset
-          : side === "right"
-            ? width - 1 - offset
-            : position;
-        const y = side === "top"
-          ? offset
-          : side === "bottom"
-            ? height - 1 - offset
-            : position;
-        const pixelOffset = (y * width + x) * channels;
-        const red = pixels[pixelOffset] ?? 0;
-        const green = pixels[pixelOffset + 1] ?? 0;
-        const blue = pixels[pixelOffset + 2] ?? 0;
-        const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
-        if (luminance < 90) darkPixels += 1;
-        if (luminance > 190) brightPixels += 1;
-      }
-
-      const isMixed = (
-        darkPixels / thickness > 0.15 &&
-        brightPixels / thickness > 0.15
-      );
-      if (isMixed) {
-        mixedPositions += 1;
-        if (!insideSegment) mixedSegments += 1;
-      }
-      insideSegment = isMixed;
-    }
-
-    const minimumMixedPositions = Math.max(6, Math.ceil(length * 0.012));
-    return mixedSegments >= 4 && mixedPositions >= minimumMixedPositions;
-  });
-}
-
 function percentile(sorted: readonly number[], ratio: number): number {
   if (sorted.length === 0) return 0;
   const index = Math.min(sorted.length - 1, Math.max(0, Math.floor(sorted.length * ratio)));
@@ -189,7 +118,14 @@ export function hasLocalizedGlare(
   const spread = high - median;
   if (spread < 7) return false;
 
-  const threshold = Math.min(250, median + Math.max(7, spread * 0.55));
+  // Une CIN est naturellement très claire et texturée. Exiger une luminance
+  // quasi blanche évite de confondre son fond ou une compression JPEG avec un
+  // reflet. Les masques et surexpositions des scénarios restent au-dessus de
+  // ce seuil absolu.
+  const threshold = Math.max(
+    235,
+    Math.min(250, median + Math.max(7, spread * 0.55)),
+  );
   const mask = new Uint8Array(width * height);
   for (let index = 0; index < mask.length; index += 1) {
     if ((luminances[index] ?? 0) >= threshold && (chromas[index] ?? 255) <= 24) {
@@ -258,33 +194,15 @@ export async function auditFieldPixels(imageBuffer: Buffer): Promise<PixelIntegr
       const extracted = extractRegion(decoded.data, width, height, channels, region);
       return [
         fieldName as CinFieldName,
-        !GLARE_SENSITIVE_FIELDS.has(fieldName as CinFieldName) ||
-          !hasLocalizedGlare(
-            extracted.data,
-            extracted.width,
-            extracted.height,
-            extracted.channels,
-          ),
+        !hasLocalizedGlare(
+          extracted.data,
+          extracted.width,
+          extracted.height,
+          extracted.channels,
+        ),
       ] as const;
     }),
   );
 
   return Object.fromEntries(entries) as PixelIntegrityAudit;
-}
-
-/** Confirme qu'aucun contenu imprimé ne paraît coupé par un bord de l'image. */
-export async function auditDocumentCompletenessPixels(imageBuffer: Buffer): Promise<boolean> {
-  const decoded = await sharp(imageBuffer, { failOn: "error" })
-    .rotate()
-    .resize({ width: MAX_ANALYSIS_WIDTH, withoutEnlargement: true })
-    .removeAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-
-  return !hasClippedBoundaryContent(
-    decoded.data,
-    decoded.info.width,
-    decoded.info.height,
-    decoded.info.channels,
-  );
 }

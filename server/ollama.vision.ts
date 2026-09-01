@@ -20,7 +20,6 @@ export type FieldVisibilityAuditField = {
 
 export type FieldVisibilityAudit = {
   documentClassification?: "cin" | "not-cin" | "uncertain";
-  documentCompleteness?: "complete" | "incomplete" | "uncertain";
   identityLine1?: FieldVisibilityAuditField | null;
   identityLine2?: FieldVisibilityAuditField | null;
   nom: FieldVisibilityAuditField | null;
@@ -99,10 +98,6 @@ function parseFieldVisibilityAudit(value: unknown): FieldVisibilityAudit | null 
   const classification = audit["documentClassification"];
   if (classification === "cin" || classification === "not-cin" || classification === "uncertain") {
     fields.documentClassification = classification;
-  }
-  const completeness = audit["documentCompleteness"];
-  if (completeness === "complete" || completeness === "incomplete" || completeness === "uncertain") {
-    fields.documentCompleteness = completeness;
   }
   return fields;
 }
@@ -225,16 +220,13 @@ export async function analyzeImageWithLocalVision(
 const FIELD_VISIBILITY_AUDIT_PROMPT = `
 Commence par classifier indépendamment le document, sans supposer qu'il s'agit d'une CIN. Utilise "cin" uniquement si l'image montre clairement le recto d'une CIN marocaine avec ses marqueurs officiels, notamment « ROYAUME DU MAROC » et « CARTE NATIONALE D'IDENTITE ». Une carte de bibliothèque, carte d'adhérent, badge ou autre carte avec portrait est "not-cin". Si les marqueurs sont trop coupés ou illisibles pour conclure, utilise "uncertain".
 
-Contrôle ensuite la complétude physique de la CIN redressée. Utilise "complete" seulement si les quatre coins physiques, les quatre bords et toute la mise en page du recto sont visibles. Les bords peuvent coïncider avec le cadre après redressement, mais aucun coin, texte ou élément de la carte ne doit sortir de l'image. Utilise "incomplete" dès qu'un bord ou un coin est coupé. Utilise "uncertain" si l'image ne permet pas de décider. Ne conserve aucun champ d'une CIN incomplète.
-
 Effectue ensuite une seconde lecture optique indépendante. Transcris d'abord sans interprétation les deux lignes latines de l'identité : "identityLine1" est la première ligne (le prénom sur les spécimens de ce projet) et "identityLine2" est la deuxième ligne (le nom de famille). Puis renseigne les cinq valeurs latines : nom de famille ou patronyme, prénom, date de naissance après « Né(e) le », numéro CIN après « N° », et date de fin de validité après « Valable jusqu'au ».
 
-Pour chaque champ, "fullyVisible" est true seulement si tous ses caractères sont directement visibles, sans reflet blanc, surexposition, flou, masque ni bord coupé. Pour une date, les huit chiffres JJ/MM/AAAA doivent être visibles. Pour le numéro CIN, chaque lettre et chaque chiffre doit être visible. Ne complète, ne corrige et ne devine jamais un caractère. "transcription" contient exactement les caractères réellement visibles, même s'ils sont partiels, ou null. Ne consulte aucune valeur issue d'une lecture précédente.
+Pour chaque champ, "fullyVisible" est true seulement si tous ses caractères sont directement visibles, sans reflet blanc, surexposition, flou, masque ni caractère tronqué. Pour une date, les huit chiffres JJ/MM/AAAA doivent être visibles. Pour le numéro CIN, chaque lettre et chaque chiffre doit être visible. Ne complète, ne corrige et ne devine jamais un caractère. "transcription" contient exactement les caractères réellement visibles, même s'ils sont partiels, ou null. Ne consulte aucune valeur issue d'une lecture précédente.
 
 Réponds uniquement avec cet objet JSON, sans clé supplémentaire :
 {
   "documentClassification": "cin ou not-cin ou uncertain",
-  "documentCompleteness": "complete ou incomplete ou uncertain",
   "identityLine1": { "fullyVisible": true ou false, "transcription": "string ou null" },
   "identityLine2": { "fullyVisible": true ou false, "transcription": "string ou null" },
   "nom": { "fullyVisible": true ou false, "transcription": "string ou null" },

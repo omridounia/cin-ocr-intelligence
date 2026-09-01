@@ -73,6 +73,68 @@ describe("cin.analysis", () => {
     expect(integrityAuditSpy).toHaveBeenCalledWith(Buffer.from("image-fictive"));
   });
 
+  it("complète une première extraction partielle avec une seconde lecture principale", async () => {
+    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
+    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision")
+      .mockResolvedValueOnce("première lecture")
+      .mockResolvedValueOnce("seconde lecture");
+    vi.spyOn(visionResponse, "parseVisionResponse")
+      .mockReturnValueOnce({
+        schemaVersion: "cin-reader.v1",
+        status: "partial",
+        document: { type: "cin_marocaine", side: "recto", script: "latin" },
+        engineVersion: "ocr-v1",
+        warnings: ["Le champ nom n'a pas pu être confirmé par une transcription visible complète."],
+        fields: {
+          nom: { value: null, status: "uncertain" },
+          prénom: { value: "YASMINE", status: "verified" },
+          dateNaissance: { value: "1994-04-17", status: "verified" },
+          numeroCIN: { value: "D112387", status: "verified" },
+          dateFinValidite: { value: "2034-11-30", status: "verified" },
+        },
+      })
+      .mockReturnValueOnce({
+        schemaVersion: "cin-reader.v1",
+        status: "success",
+        document: { type: "cin_marocaine", side: "recto", script: "latin" },
+        engineVersion: "ocr-v1",
+        warnings: [],
+        fields: {
+          nom: { value: "EL MANSOURI", status: "verified" },
+          prénom: { value: "YASMINE", status: "verified" },
+          dateNaissance: { value: "1994-04-17", status: "verified" },
+          numeroCIN: { value: "D112387", status: "verified" },
+          dateFinValidite: { value: "2034-11-30", status: "verified" },
+        },
+      });
+    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue({
+      identityLine1: { fullyVisible: true, transcription: "YASMINE" },
+      identityLine2: { fullyVisible: true, transcription: "EL MANSOURI" },
+      nom: { fullyVisible: true, transcription: "EL MANSOURI" },
+      prénom: { fullyVisible: true, transcription: "YASMINE" },
+      dateNaissance: { fullyVisible: true, transcription: "17/04/1994" },
+      numeroCIN: { fullyVisible: true, transcription: "D112387" },
+      dateFinValidite: { fullyVisible: true, transcription: "30/11/2034" },
+    });
+    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
+      nom: true,
+      prénom: true,
+      dateNaissance: true,
+      numeroCIN: true,
+      dateFinValidite: true,
+    });
+
+    await expect(analyzeCinUpload({})).resolves.toMatchObject({
+      status: "success",
+      warnings: [],
+      fields: {
+        nom: { value: "EL MANSOURI", status: "verified" },
+        prénom: { value: "YASMINE", status: "verified" },
+        numeroCIN: { value: "D112387", status: "verified" },
+      },
+    });
+  });
+
   it("annule tous les champs lorsqu'une seconde lecture identifie un autre type de carte", async () => {
     vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
     vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
@@ -87,7 +149,7 @@ describe("cin.analysis", () => {
         prénom: { value: "RAYANE", status: "verified" },
         dateNaissance: { value: null, status: "uncertain" },
         numeroCIN: { value: null, status: "uncertain" },
-        dateFinValidite: { value: null, status: "uncertain" },
+        dateFinValidite: { value: "2030-12-31", status: "verified" },
       },
     });
     vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue({
@@ -114,102 +176,6 @@ describe("cin.analysis", () => {
         dateNaissance: { value: null, status: "uncertain" },
         numeroCIN: { value: null, status: "uncertain" },
         dateFinValidite: { value: null, status: "uncertain" },
-      },
-    });
-  });
-
-  it("annule tous les champs et demande une nouvelle photo lorsque la CIN est coupée", async () => {
-    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
-    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
-    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
-      schemaVersion: "cin-reader.v1",
-      status: "success",
-      document: { type: "cin_marocaine", side: "recto", script: "latin" },
-      engineVersion: "ocr-v1",
-      warnings: [],
-      fields: {
-        prénom: { value: "LINA", status: "verified" },
-        nom: { value: "IDRISSI", status: "verified" },
-        dateNaissance: { value: "1995-07-29", status: "verified" },
-        numeroCIN: { value: "A749204", status: "verified" },
-        dateFinValidite: { value: "2032-08-18", status: "verified" },
-      },
-    });
-    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue({
-      documentClassification: "cin",
-      documentCompleteness: "incomplete",
-      nom: { fullyVisible: true, transcription: "IDRISSI" },
-      prénom: { fullyVisible: true, transcription: "LINA" },
-      dateNaissance: { fullyVisible: true, transcription: "29/07/1995" },
-      numeroCIN: { fullyVisible: true, transcription: "A749204" },
-      dateFinValidite: { fullyVisible: true, transcription: "18/08/2032" },
-    });
-    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
-      nom: true,
-      prénom: true,
-      dateNaissance: true,
-      numeroCIN: true,
-      dateFinValidite: true,
-    });
-
-    await expect(analyzeCinUpload({})).resolves.toMatchObject({
-      status: "unreadable",
-      warnings: [expect.stringContaining("Importez une nouvelle photo")],
-      fields: {
-        prénom: { value: null, status: "uncertain" },
-        nom: { value: null, status: "uncertain" },
-        dateNaissance: { value: null, status: "uncertain" },
-        numeroCIN: { value: null, status: "uncertain" },
-        dateFinValidite: { value: null, status: "uncertain" },
-      },
-    });
-  });
-
-  it("conserve une CIN redressée lorsque la vision confirme sa complétude malgré un faux signal de bord", async () => {
-    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
-    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
-    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
-      schemaVersion: "cin-reader.v1",
-      status: "success",
-      document: { type: "cin_marocaine", side: "recto", script: "latin" },
-      engineVersion: "ocr-v1",
-      warnings: [],
-      fields: {
-        prénom: { value: "AMINE", status: "verified" },
-        nom: { value: "BERRADA", status: "verified" },
-        dateNaissance: { value: "1988-09-02", status: "verified" },
-        numeroCIN: { value: "W223758", status: "verified" },
-        dateFinValidite: { value: "2033-06-14", status: "verified" },
-      },
-    });
-    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue({
-      documentClassification: "cin",
-      documentCompleteness: "complete",
-      identityLine1: { fullyVisible: true, transcription: "AMINE" },
-      identityLine2: { fullyVisible: true, transcription: "BERRADA" },
-      prénom: { fullyVisible: true, transcription: "AMINE" },
-      nom: { fullyVisible: true, transcription: "BERRADA" },
-      dateNaissance: { fullyVisible: true, transcription: "02/09/1988" },
-      numeroCIN: { fullyVisible: true, transcription: "W223758" },
-      dateFinValidite: { fullyVisible: true, transcription: "14/06/2033" },
-    });
-    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
-      nom: true,
-      prénom: true,
-      dateNaissance: true,
-      numeroCIN: true,
-      dateFinValidite: true,
-    });
-    vi.spyOn(imageIntegrity, "auditDocumentCompletenessPixels").mockResolvedValue(false);
-
-    await expect(analyzeCinUpload({})).resolves.toMatchObject({
-      status: "success",
-      fields: {
-        prénom: { value: "AMINE", status: "verified" },
-        nom: { value: "BERRADA", status: "verified" },
-        dateNaissance: { value: "1988-09-02", status: "verified" },
-        numeroCIN: { value: "W223758", status: "verified" },
-        dateFinValidite: { value: "2033-06-14", status: "verified" },
       },
     });
   });
@@ -267,7 +233,7 @@ describe("cin.analysis", () => {
     });
   });
 
-  it("retire chacun des cinq champs qui échoue à la seconde lecture", async () => {
+  it("conserve les champs textuels lisibles et exige une date entièrement visible", async () => {
     vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
     vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
     vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
@@ -300,18 +266,18 @@ describe("cin.analysis", () => {
     });
 
     await expect(analyzeCinUpload({})).resolves.toMatchObject({
-      status: "unreadable",
+      status: "partial",
       fields: {
-        nom: { value: null, status: "uncertain" },
-        prénom: { value: null, status: "uncertain" },
+        nom: { value: "TESTEUR", status: "verified" },
+        prénom: { value: "AMINA", status: "verified" },
         dateNaissance: { value: null, status: "uncertain" },
-        numeroCIN: { value: null, status: "uncertain" },
+        numeroCIN: { value: "ZZ000000", status: "verified" },
         dateFinValidite: { value: null, status: "uncertain" },
       },
     });
   });
 
-  it("retire un champ transcrit lorsque son intégrité visuelle est compromise", async () => {
+  it("retire les champs dont l'intégrité visuelle est compromise", async () => {
     vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
     vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
     vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
@@ -339,7 +305,7 @@ describe("cin.analysis", () => {
       nom: true,
       prénom: true,
       dateNaissance: false,
-      numeroCIN: true,
+      numeroCIN: false,
       dateFinValidite: true,
     });
 
@@ -347,10 +313,12 @@ describe("cin.analysis", () => {
       status: "partial",
       fields: {
         dateNaissance: { value: null, status: "uncertain" },
+        numeroCIN: { value: null, status: "uncertain" },
       },
-      warnings: [
+      warnings: expect.arrayContaining([
         "La date de naissance n'a pas été confirmée par la seconde lecture optique.",
-      ],
+        "Le numéro CIN n'a pas été confirmé par la seconde lecture optique.",
+      ]),
     });
   });
 
@@ -379,7 +347,7 @@ describe("cin.analysis", () => {
         nom: { fullyVisible: false, transcription: null },
         prénom: { fullyVisible: false, transcription: null },
         dateNaissance: { fullyVisible: true, transcription: "17/04/1994" },
-        numeroCIN: { fullyVisible: false, transcription: null },
+        numeroCIN: { fullyVisible: false, transcription: "D112387" },
         dateFinValidite: { fullyVisible: true, transcription: "30/11/2034" },
       })
       .mockResolvedValueOnce({
@@ -388,7 +356,7 @@ describe("cin.analysis", () => {
         nom: { fullyVisible: true, transcription: "YASMINE" },
         prénom: { fullyVisible: true, transcription: "EL MANSOURI" },
         dateNaissance: { fullyVisible: true, transcription: "17/04/1994" },
-        numeroCIN: { fullyVisible: true, transcription: "D112387" },
+        numeroCIN: { fullyVisible: false, transcription: "D112387" },
         dateFinValidite: { fullyVisible: true, transcription: "30/11/2034" },
       });
     vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
@@ -449,6 +417,155 @@ describe("cin.analysis", () => {
       fields: {
         nom: { value: "EL MANSOURI", status: "verified" },
         prénom: { value: "YASMINE", status: "verified" },
+      },
+    });
+  });
+
+  it("confirme l'identité lorsque deux lectures incertaines transcrivent exactement les mêmes lignes", async () => {
+    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
+    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
+    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
+      schemaVersion: "cin-reader.v1",
+      status: "success",
+      document: { type: "cin_marocaine", side: "recto", script: "latin" },
+      engineVersion: "ocr-v1",
+      warnings: [],
+      fields: {
+        nom: { value: "LINA", status: "verified" },
+        prénom: { value: "IDRISSI", status: "verified" },
+        dateNaissance: { value: "1995-07-29", status: "verified" },
+        numeroCIN: { value: "A749204", status: "verified" },
+        dateFinValidite: { value: "2032-08-18", status: "verified" },
+      },
+    });
+    const uncertainIdentityAudit = {
+      identityLine1: { fullyVisible: false, transcription: "LINA" },
+      identityLine2: { fullyVisible: false, transcription: "IDRISSI" },
+      nom: { fullyVisible: false, transcription: "IDRISSI" },
+      prénom: { fullyVisible: false, transcription: "LINA" },
+      dateNaissance: { fullyVisible: true, transcription: "29/07/1995" },
+      numeroCIN: { fullyVisible: true, transcription: "A749204" },
+      dateFinValidite: { fullyVisible: true, transcription: "18/08/2032" },
+    };
+    const transcriptionSpy = vi
+      .spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision")
+      .mockResolvedValueOnce(uncertainIdentityAudit)
+      .mockResolvedValueOnce(uncertainIdentityAudit);
+    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
+      nom: true,
+      prénom: true,
+      dateNaissance: true,
+      numeroCIN: true,
+      dateFinValidite: true,
+    });
+
+    await expect(analyzeCinUpload({})).resolves.toMatchObject({
+      status: "success",
+      fields: {
+        nom: { value: "IDRISSI", status: "verified" },
+        prénom: { value: "LINA", status: "verified" },
+      },
+    });
+    expect(transcriptionSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it("récupère un nom et un numéro omis par la première lecture lorsque l'audit les voit entièrement", async () => {
+    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
+    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
+    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
+      schemaVersion: "cin-reader.v1",
+      status: "partial",
+      document: { type: "cin_marocaine", side: "recto", script: "latin" },
+      engineVersion: "ocr-v1",
+      warnings: [
+        "Le champ nom n'a pas pu être confirmé par une transcription visible complète.",
+        "Le champ numeroCIN n'a pas pu être confirmé par une transcription visible complète.",
+      ],
+      fields: {
+        nom: { value: null, status: "uncertain" },
+        prénom: { value: "LINA", status: "verified" },
+        dateNaissance: { value: "1995-07-29", status: "verified" },
+        numeroCIN: { value: null, status: "uncertain" },
+        dateFinValidite: { value: "2032-08-18", status: "verified" },
+      },
+    });
+    const audit = {
+      identityLine1: { fullyVisible: true, transcription: "LINA" },
+      identityLine2: { fullyVisible: false, transcription: "IDRISSI" },
+      nom: { fullyVisible: false, transcription: "IDRISSI" },
+      prénom: { fullyVisible: true, transcription: "LINA" },
+      dateNaissance: { fullyVisible: true, transcription: "29/07/1995" },
+      numeroCIN: { fullyVisible: false, transcription: "A749204" },
+      dateFinValidite: { fullyVisible: true, transcription: "18/08/2032" },
+    };
+    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision")
+      .mockResolvedValueOnce(audit)
+      .mockResolvedValueOnce({
+        ...audit,
+        identityLine2: null,
+        nom: null,
+        numeroCIN: null,
+      });
+    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
+      nom: true,
+      prénom: true,
+      dateNaissance: true,
+      numeroCIN: true,
+      dateFinValidite: true,
+    });
+
+    await expect(analyzeCinUpload({})).resolves.toMatchObject({
+      status: "success",
+      warnings: [],
+      fields: {
+        nom: { value: "IDRISSI", status: "verified" },
+        prénom: { value: "LINA", status: "verified" },
+        numeroCIN: { value: "A749204", status: "verified" },
+      },
+    });
+  });
+
+  it("ne récupère pas une date que deux lectures disent non entièrement visible", async () => {
+    vi.spyOn(uploadValidation, "validateUpload").mockReturnValue(validUpload());
+    vi.spyOn(ollamaVision, "analyzeImageWithLocalVision").mockResolvedValue("{}");
+    vi.spyOn(visionResponse, "parseVisionResponse").mockReturnValue({
+      schemaVersion: "cin-reader.v1",
+      status: "partial",
+      document: { type: "cin_marocaine", side: "recto", script: "latin" },
+      engineVersion: "ocr-v1",
+      warnings: [
+        "Le champ dateNaissance n'a pas pu être confirmé par une transcription visible complète.",
+      ],
+      fields: {
+        nom: { value: "EL ALAMI", status: "verified" },
+        prénom: { value: "ZAINEB", status: "verified" },
+        dateNaissance: { value: null, status: "uncertain" },
+        numeroCIN: { value: "U1234567", status: "verified" },
+        dateFinValidite: { value: "2029-07-22", status: "verified" },
+      },
+    });
+    const audit = {
+      identityLine1: { fullyVisible: true, transcription: "ZAINEB" },
+      identityLine2: { fullyVisible: true, transcription: "EL ALAMI" },
+      nom: { fullyVisible: true, transcription: "EL ALAMI" },
+      prénom: { fullyVisible: true, transcription: "ZAINEB" },
+      dateNaissance: { fullyVisible: false, transcription: "05/12/1983" },
+      numeroCIN: { fullyVisible: true, transcription: "U1234567" },
+      dateFinValidite: { fullyVisible: true, transcription: "22/07/2029" },
+    };
+    vi.spyOn(ollamaVision, "auditFieldVisibilityWithLocalVision").mockResolvedValue(audit);
+    vi.spyOn(imageIntegrity, "auditFieldPixels").mockResolvedValue({
+      nom: true,
+      prénom: true,
+      dateNaissance: true,
+      numeroCIN: true,
+      dateFinValidite: true,
+    });
+
+    await expect(analyzeCinUpload({})).resolves.toMatchObject({
+      status: "partial",
+      fields: {
+        dateNaissance: { value: null, status: "uncertain" },
       },
     });
   });

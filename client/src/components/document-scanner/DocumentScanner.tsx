@@ -87,7 +87,7 @@ export default function DocumentScanner({
       return;
     }
     if (!hasPlausibleCinAspectRatio(quad)) {
-      setNotice("CIN incomplète : le cadrage doit conserver son format horizontal. Replacez les quatre coins autour de la carte entière.");
+      setNotice("Cadrage invalide : replacez les quatre coins en conservant le format horizontal de la CIN.");
       return;
     }
     setPhase("warping");
@@ -166,11 +166,11 @@ export default function DocumentScanner({
         {notice ? (
           <span className="is-warning"><TriangleAlert size={14} /> {notice}</span>
         ) : canApplyPerspective ? (
-          <span className="is-ready"><Check size={14} /> Quatre coins valides — la complétude de la CIN sera contrôlée avant publication.</span>
+          <span className="is-ready"><Check size={14} /> Quatre coins valides — correction possible.</span>
         ) : !validQuad ? (
           <span className="is-warning"><TriangleAlert size={14} /> Le contour se croise ou reste trop petit.</span>
         ) : !plausibleCinFormat ? (
-          <span className="is-warning"><TriangleAlert size={14} /> CIN incomplète : entourez la carte entière et conservez son format horizontal.</span>
+          <span className="is-warning"><TriangleAlert size={14} /> Le cadrage doit conserver le format horizontal de la CIN.</span>
         ) : (
           <span className="is-warning"><TriangleAlert size={14} /> Replacez les poignées sur les quatre coins extérieurs.</span>
         )}

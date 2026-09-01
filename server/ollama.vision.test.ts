@@ -114,7 +114,6 @@ describe("ollama.vision", () => {
   it("effectue une seconde transcription indépendante des cinq champs", async () => {
     const audit = {
       documentClassification: "cin" as const,
-      documentCompleteness: "complete" as const,
       identityLine1: { fullyVisible: true, transcription: "ZAINEB" },
       identityLine2: { fullyVisible: true, transcription: "EL ALAMI" },
       nom: { fullyVisible: true, transcription: "EL ALAMI" },
@@ -142,7 +141,6 @@ describe("ollama.vision", () => {
     expect(body.options.num_predict).toBe(420);
     expect(body.messages[0]?.content).toContain("sans supposer qu'il s'agit d'une CIN");
     expect(body.messages[0]?.content).toContain("documentClassification");
-    expect(body.messages[0]?.content).toContain("documentCompleteness");
     expect(body.messages[0]?.content).toContain("identityLine1");
     expect(body.messages[0]?.content).toContain("cinq valeurs latines");
     expect(body.messages[0]?.content).toContain("numeroCIN");

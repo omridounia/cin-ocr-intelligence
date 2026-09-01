@@ -744,7 +744,7 @@ function CinReaderApp(): JSX.Element {
       if (payload.status === "error") {
         setNotice(analysisErrorNotice(payload.code));
       } else if (payload.status === "unreadable") {
-        setNotice(payload.warnings[0] ?? "Importez une nouvelle photo complète et plus lisible.");
+        setNotice(payload.warnings[0] ?? "Importez une nouvelle image plus lisible.");
       }
     } catch {
       setStatus("error");

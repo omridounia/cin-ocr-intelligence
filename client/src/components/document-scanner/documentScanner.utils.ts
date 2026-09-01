@@ -110,14 +110,6 @@ const MAX_OUTPUT_BYTES = 7 * 1024 * 1024;
 const MIN_CIN_ASPECT_RATIO = 1.25;
 const MAX_CIN_ASPECT_RATIO = 1.95;
 const TARGET_CIN_ASPECT_RATIO = 1.586;
-// La carte doit être entière. Une tolérance géométrique de 6 % absorbe le
-// rayon des poignées, les coins arrondis et l'imprécision d'OpenCV ; elle ne
-// doit jamais être interprétée comme l'autorisation de couper une zone métier.
-const MIN_RETAINED_DOCUMENT_COVERAGE = 0.94;
-// Un peu de fond doit rester visible autour des quatre coins physiques. Sans
-// cette preuve, le bord de la photo pourrait être confondu avec un bord de CIN
-// déjà coupée. Le seuil reste assez faible pour les prises de vue serrées.
-const MIN_VISIBLE_DOCUMENT_MARGIN = 0.018;
 const APPROXIMATION_FACTORS = [0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.065] as const;
 
 let openCvPromise: Promise<CvRuntime> | null = null;
@@ -249,36 +241,12 @@ export function computeWarpDimensions(
 /**
  * Une CIN au recto est un document horizontal proche du format ID-1 (≈ 1,59).
  * La plage reste volontairement large pour tolérer la perspective, mais bloque
- * un quadrilatère manifestement vertical ou tronqué avant tout appel OCR.
+ * un quadrilatère manifestement vertical avant tout appel OCR.
  */
 export function hasPlausibleCinAspectRatio(quad: DocumentQuad): boolean {
   const { width, height } = computeWarpDimensions(quad);
   const aspectRatio = width / height;
   return aspectRatio >= MIN_CIN_ASPECT_RATIO && aspectRatio <= MAX_CIN_ASPECT_RATIO;
-}
-
-/**
- * Exige que les quatre bords physiques soient visibles dans la photo source.
- * Une sélection collée au bord de l'image n'est pas une preuve suffisante :
- * elle peut représenter une CIN dont un côté est déjà hors champ.
- */
-export function hasVisibleDocumentMargins(
-  quad: DocumentQuad,
-  imageWidth: number,
-  imageHeight: number,
-  minimumMargin = MIN_VISIBLE_DOCUMENT_MARGIN,
-): boolean {
-  if (imageWidth <= 0 || imageHeight <= 0) return false;
-  const minimumX = Math.min(...quad.map((point) => point.x));
-  const maximumX = Math.max(...quad.map((point) => point.x));
-  const minimumY = Math.min(...quad.map((point) => point.y));
-  const maximumY = Math.max(...quad.map((point) => point.y));
-  return (
-    minimumX / imageWidth >= minimumMargin &&
-    (imageWidth - maximumX) / imageWidth >= minimumMargin &&
-    minimumY / imageHeight >= minimumMargin &&
-    (imageHeight - maximumY) / imageHeight >= minimumMargin
-  );
 }
 
 /**
@@ -395,86 +363,6 @@ export function findDocumentQuadFromBackgroundPixels(
   return quad;
 }
 
-function signedPolygonArea(points: readonly DocumentPoint[]): number {
-  let area = 0;
-  for (let index = 0; index < points.length; index += 1) {
-    const current = points[index];
-    const next = points[(index + 1) % points.length];
-    if (!current || !next) continue;
-    area += current.x * next.y - next.x * current.y;
-  }
-  return area / 2;
-}
-
-function lineIntersection(
-  start: DocumentPoint,
-  end: DocumentPoint,
-  clipStart: DocumentPoint,
-  clipEnd: DocumentPoint,
-): DocumentPoint {
-  const subjectX = end.x - start.x;
-  const subjectY = end.y - start.y;
-  const clipX = clipEnd.x - clipStart.x;
-  const clipY = clipEnd.y - clipStart.y;
-  const denominator = subjectX * clipY - subjectY * clipX;
-  if (Math.abs(denominator) < 0.000001) return end;
-  const offsetX = clipStart.x - start.x;
-  const offsetY = clipStart.y - start.y;
-  const factor = (offsetX * clipY - offsetY * clipX) / denominator;
-  return {
-    x: start.x + factor * subjectX,
-    y: start.y + factor * subjectY,
-  };
-}
-
-/** Intersection de deux polygones convexes par découpage de Sutherland-Hodgman. */
-function convexIntersection(
-  subject: readonly DocumentPoint[],
-  clippingPolygon: readonly DocumentPoint[],
-): DocumentPoint[] {
-  let output = [...subject];
-  const orientation = Math.sign(signedPolygonArea(clippingPolygon)) || 1;
-
-  for (let index = 0; index < clippingPolygon.length; index += 1) {
-    const clipStart = clippingPolygon[index];
-    const clipEnd = clippingPolygon[(index + 1) % clippingPolygon.length];
-    if (!clipStart || !clipEnd || output.length === 0) return [];
-    const input = output;
-    output = [];
-    let start = input[input.length - 1];
-    if (!start) continue;
-
-    for (const end of input) {
-      const endInside = orientation * cross(clipStart, clipEnd, end) >= -0.001;
-      const startInside = orientation * cross(clipStart, clipEnd, start) >= -0.001;
-      if (endInside) {
-        if (!startInside) output.push(lineIntersection(start, end, clipStart, clipEnd));
-        output.push(end);
-      } else if (startInside) {
-        output.push(lineIntersection(start, end, clipStart, clipEnd));
-      }
-      start = end;
-    }
-  }
-
-  return output;
-}
-
-/**
- * Empêche une correction manuelle de conserver seulement une partie du
- * document tout en fabriquant un ratio plausible avec un trapèze.
- */
-export function retainsDetectedDocumentCoverage(
-  quad: DocumentQuad,
-  detectedQuad: DocumentQuad,
-  minimumCoverage = MIN_RETAINED_DOCUMENT_COVERAGE,
-): boolean {
-  const detectedArea = polygonArea(detectedQuad);
-  if (detectedArea <= 0) return false;
-  const retainedArea = Math.abs(signedPolygonArea(convexIntersection(detectedQuad, quad)));
-  return retainedArea / detectedArea >= minimumCoverage;
-}
-
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   return typeof value === "object" && value !== null && "then" in value;
 }
@@ -555,8 +443,7 @@ function findBestQuad(
               !isValidDocumentQuad(quad, width, height, 0.12)
             ) continue;
             const areaRatio = polygonArea(quad) / imageArea;
-            // Le cadre de la photo n'est jamais une preuve des quatre bords de
-            // la carte. L'écarter évite d'accepter une CIN déjà coupée.
+            // Le contour du cadre de la photo n'est pas celui du document.
             if (areaRatio > 0.965) continue;
             const dimensions = computeWarpDimensions(quad);
             const aspectRatio = dimensions.width / dimensions.height;
